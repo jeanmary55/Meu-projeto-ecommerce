@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin | Shalom</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .order {
+            background: #fff;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #eee;
+        }
+
+        .total {
+            margin-top: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Pedidos Recebidos</h1>
+
+<div id="orders"></div>
+
+<script>
+fetch("http://localhost:3000/orders")
+    .then(res => res.json())
+    .then(data => {
+        const container = document.getElementById("orders");
+
+        data.forEach(order => {
+
+            const productsRows = order.cart.map(p => `
+                <tr>
+                    <td>${p.name}</td>
+                    <td>${p.quantity}</td>
+                    <td>R$ ${p.price}</td>
+                    <td>R$ ${(p.quantity * p.price).toFixed(2)}</td>
+                </tr>
+            `).join("");
+
+            container.innerHTML += `
+                <div class="order">
+
+                    <h3>Cliente</h3>
+                    <table>
+                        <tr>
+                            <th>Nome</th>
+                            <td>${order.customer.firstName} ${order.customer.lastName}</td>
+                        </tr>
+                        <tr>
+                            <th>Email</th>
+                            <td>${order.customer.email}</td>
+                        </tr>
+                        <tr>
+                            <th>Telefone</th>
+                            <td>${order.customer.phone}</td>
+                        </tr>
+                        <tr>
+                            <th>Endereço</th>
+                            <td>
+                                ${order.customer.street}, 
+                                ${order.customer.city} - ${order.customer.state}<br>
+                                ${order.customer.zip}, ${order.customer.country}
+                            </td>
+                        </tr>
+                    </table>
+
+                    <h3 style="margin-top:20px;">Produtos</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Produto</th>
+                                <th>Qtd</th>
+                                <th>Preço</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${productsRows}
+                        </tbody>
+                    </table>
+
+                    <div class="total">
+                        Total: R$ ${order.total}
+                    </div>
+
+                </div>
+            `;
+        });
+    });
+</script>
+
+</body>
+</html>
